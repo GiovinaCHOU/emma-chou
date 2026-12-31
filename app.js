@@ -136,6 +136,7 @@ $('botX').addEventListener('click', () => { openBot(false); $('botBtn').focus();
 $('bot').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.isComposing) { openBot(false); $('botBtn').focus(); } });
 $('ask').addEventListener('submit', (e) => { e.preventDefault(); const v = $('askI').value; $('askI').value = ''; ask(v); });
 $('quick').addEventListener('click', (e) => { const b = e.target.closest('[data-ask]'); if (b) ask(b.dataset.ask); });
+document.querySelectorAll('#bar a').forEach((a) => a.addEventListener('click', () => openBot(false)));
 $('copyChat').addEventListener('click', (e) => flash(e.currentTarget, talk()));
 $('toForm').addEventListener('click', () => { openBot(false); $('contact').scrollIntoView(); $('n').focus({ preventScroll: true }); });
 new IntersectionObserver((e) => document.body.classList.toggle('filling', e[0].isIntersecting)).observe($('form'));
