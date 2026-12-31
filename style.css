@@ -164,3 +164,10 @@ body.manage{padding-bottom:96px}
 .srow .price span{display:block}
 h1,h2,h3{text-wrap:balance}p,li,dd{text-wrap:pretty}
 .ph button,.ph p,.ph h1,.ph h2,.ph h3,.ph li,.ph dt,.ph dd,.ph label,.ph .bub,.ph .cell span,.ph .dhead span{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
+#terms{padding:40px 0 0}
+#terms dl{display:block;border-top:1px solid #111413}
+#terms dl>div{display:grid;grid-template-columns:4em 1fr;gap:0 16px;padding:14px 0;border-bottom:1px solid #C9CECC}
+#terms dl>div:last-child{border-bottom:0}
+#terms dt,#terms dd{margin:0;font-size:17px;line-height:1.7}
+#terms dd{max-width:none}
+@media(min-width:900px){#terms{display:grid;grid-template-columns:1.15fr calc((100% - 2*clamp(32px,4vw,64px))*2.45/3.6 + clamp(32px,4vw,64px));gap:0 clamp(32px,4vw,64px)}#terms dl{border-top:0}#terms dl>div:first-child{padding-top:4px}}
