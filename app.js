@@ -57,7 +57,8 @@ const draw = () => {
   $('ix').innerHTML = groups.map(([n, ws]) => `<section class="group"><h3 class="gname">${esc(n)}<span>${ws.length} 件</span></h3><div class="ix">${ws.map(cell).join('')}</div></section>`).join('');
 };
 $('feat').innerHTML = all.filter((w) => w.feat != null).sort((a, b) => a.feat - b.feat).map((w) => `<article class="case"><img class="zoom" tabindex="0" role="button" src="${esc(src(w.pics[0]))}" alt="${esc(w.name)}"><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p><p>${w.gain ? `<b>${esc(w.gainT || '改善')}</b>${esc(w.gain)}` : ''}</p></article>`).join('');
-$('svc').innerHTML = SITE.services.map((s) => `<div class="srow"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><p class="price">${esc(s.price)}</p></div>`).join('');
+$('svc').innerHTML = SITE.services.map((s) => `<div class="srow"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><p class="price">${esc(s.price)}</p>${s.list ? `<details class="fee"><summary>看計費明細</summary><div><dl>${s.list.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${(s.notes || []).length ? `<ul>${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div></details>` : ''}</div>`).join('');
+$('terms').innerHTML = (SITE.terms || []).length ? `<h3>每個案子都一樣的規則</h3><dl>${SITE.terms.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : '';
 $('t').innerHTML = [...SITE.services.map((s) => s.name), '還不確定'].map((n) => `<option>${esc(n)}</option>`).join('');
 
 /* 訪客操作 */
