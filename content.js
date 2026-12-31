@@ -56,7 +56,7 @@ works: [
   {"id": "poster", "cat": "平面", "sub": "海報與立牌", "name": "門口海報", "text": "A2 門市海報，三種服務用三個色塊分開。", "pics": ["poster"], "fit": 0},
   {"id": "addon", "cat": "平面", "sub": "海報與立牌", "name": "加購專區立牌", "text": "手作拼貼感，價格直接標在商品旁邊。", "pics": ["addon"], "fit": 0},
   {"id": "stand", "cat": "平面", "sub": "海報與立牌", "name": "店門口立牌與時段 DM", "text": "立牌遠遠看得到項目和時間；DM 一張講完早上咖啡、晚上餐酒。", "pics": ["stand", "cafedm"], "fit": 1},
-  {"id": "market", "cat": "平面", "sub": "海報與立牌", "name": "市集活動立卡", "text": "滿額禮和折扣分區，站在攤位前也看得懂。", "pics": ["market", "stall"], "fit": 0},
+  {"id": "market", "cat": "平面", "sub": "海報與立牌", "name": "市集活動立卡", "text": "滿額禮和折扣分區，站在攤位前也看得懂。", "pics": ["market", "stall_1"], "fit": 0},
   {"id": "dm", "cat": "平面", "sub": "DM 與簡報", "name": "行李箱門市 DM", "text": "A4 雙面，正面講賣點與價格，背面放規格。", "pics": ["dm1", "dm2"], "fit": 0},
   {"id": "hotel", "cat": "平面", "sub": "DM 與簡報", "name": "旅館三折頁", "text": "同一份內容做了紅、藍兩種配色。外頁放位置與設施，內頁放店家故事、房型照片與平假日價格。店名已遮蔽。", "pics": ["hotel0", "hotel1", "hotel3"], "fit": 0},
   {"id": "pact", "cat": "平面", "sub": "DM 與簡報", "name": "禮儀服務雙面 DM", "text": "話題比較沉重，用淺色底、圖示和留白降低壓力，背面再放園區照片。公司與業務資料已遮蔽。", "pics": ["pact_0", "pact_1"], "fit": 0},
