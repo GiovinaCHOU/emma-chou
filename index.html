@@ -73,6 +73,7 @@
 <div><label for="n">怎麼稱呼你</label><input required id="n" type="text" maxlength="60" autocomplete="name"></div>
 <div><label for="t">需要哪項服務</label><select id="t"></select></div>
 <div><label for="m">需求說明</label><textarea required id="m" rows="4" maxlength="1500" placeholder="用途、數量、希望完成的時間"></textarea></div>
+<label for="rush" style="display: flex; gap: 12px; align-items: center; min-height: 44px"><input id="rush" type="checkbox" style="width: 24px; height: 24px; min-height: 0; accent-color: #111413; flex: none"><span>這是急件（請在說明裡寫需要完成的日期）</span></label>
 <label id="chatRow" for="chatOk" hidden style="display: flex; gap: 12px; align-items: center; min-height: 44px"><input id="chatOk" type="checkbox" checked style="width: 24px; height: 24px; min-height: 0; accent-color: #111413; flex: none"><span>一起附上我和小助手的對話（<span id="chatN">0</span> 個提問）</span></label>
 <p id="msg" role="status" style="margin: 0; font-weight: 700"></p>
 <button type="submit" class="send">用 Email 寄出</button>

@@ -152,7 +152,7 @@ const letter = (withChat) => {
   if (!$('n').value.trim()) return tell('請填寫稱呼', 'n');
   if (!$('m').value.trim()) return tell('請簡單說明需求', 'm');
   const name = $('n').value.trim(), type = $('t').value;
-  return { subject: `【諮詢】${type}｜${name}`, body: `稱呼：${name}\n服務：${type}\n\n需求說明：\n${$('m').value.trim()}\n${withChat && chat.length && $('chatOk').checked ? `\n${talk()}\n` : ''}` };
+  return { subject: `${$('rush').checked ? '【急件】' : ''}【諮詢】${type}｜${name}`, body: `稱呼：${name}\n服務：${type}\n${$('rush').checked ? '急件：是\n' : ''}\n需求說明：\n${$('m').value.trim()}\n${withChat && chat.length && $('chatOk').checked ? `\n${talk()}\n` : ''}` };
 };
 /* 網址太長時信箱會打不開（Windows 的上限特別短）：先試著只複製對話，還是太長就整封複製 */
 const WIN = /Windows/.test(navigator.userAgent), link = (l) => `subject=${encodeURIComponent(l.subject)}&body=${encodeURIComponent(l.body.replace(/\n/g, '\r\n'))}`;
