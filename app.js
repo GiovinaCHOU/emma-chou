@@ -6,7 +6,7 @@ const src = (p) => `img/${encodeURIComponent(p)}.jpg`;
 const okLink = (u) => /^https:\/\/[^\s"'<>]+$/.test(u || '');
 const all = SITE.works.filter((w) => w.pics?.length).map((w, i) => ({ id: 'w' + i, ...w }));
 const cats = SITE.cats.map(([id, name]) => ({ id, name })), catName = (id) => cats.find((c) => c.id === id)?.name || '';
-let cat = '', open = '';
+let cat = '', sub = '', open = '';
 
 const line = '1px solid #111413';
 const pos = ['top', 'center', 'left top'];
@@ -18,7 +18,7 @@ const detail = (w) => `<div class="detail">
   ${okLink(w.link) ? `<a class="dlink" href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">${esc(w.linkT || '開啟連結')} ↗</a>` : ''}</div>
   <button type="button" data-open="${esc(w.id)}">關閉</button></div>
   <div class="dpics" data-g="${esc(w.id)}">${w.pics.map((p, i) => `<img class="zoom" tabindex="0" role="button" src="${esc(src(p))}" alt="${esc(w.name)} ${i + 1}">`).join('')}</div></div>`;
-const tag = (w, i) => `<span class="ctag"><b>${'ABCD'[i % 4]}${Math.floor(i / 4) + 1}</b><span>${esc(catName(w.cat))}</span></span>`;
+const tag = (w, i) => `<span class="ctag"><b>${'ABCD'[i % 4]}${Math.floor(i / 4) + 1}</b><span>${esc(cat ? "" : w.sub)}</span></span>`;
 const cell = (w, i) => {
   const on = open === w.id;
   return `<button type="button" class="cell" data-open="${esc(w.id)}" data-k="c-${esc(w.id)}" aria-expanded="${on}"${on ? ' style="background:#fff"' : ''}>${tag(w, i)}${thumb(w)}<span class="cname">${esc(w.name)}</span><span class="ccat">${w.pics.length} 張圖</span></button>${on ? detail(w) : ''}`;
@@ -46,9 +46,15 @@ document.addEventListener('load', (e) => { if (e.target.parentNode?.className ==
 new ResizeObserver(lay).observe($('ix'));
 
 
+/* 全部：依分類分組；選了分類：依小標題分組，按鈕可以只看其中一組 */
+const uniq = (a) => [...new Set(a)];
 const draw = () => {
   $('tabs').innerHTML = [{ id: '', name: '全部' }, ...cats.filter((c) => all.some((w) => w.cat === c.id))].map((c) => `<button type="button" class="tab" data-cat="${esc(c.id)}" aria-pressed="${c.id === cat}">${esc(c.name)}</button>`).join('');
-  $('ix').innerHTML = all.filter((w) => !cat || w.cat === cat).map(cell).join('');
+  const inCat = all.filter((w) => w.cat === cat), subs = uniq(inCat.map((w) => w.sub));
+  $('subs').hidden = !cat || subs.length < 2;
+  $('subs').innerHTML = cat ? ['', ...subs].map((s) => `<button type="button" class="chip" data-sub="${esc(s)}" aria-pressed="${s === sub}">${esc(s || '全部')}<span>${s ? inCat.filter((w) => w.sub === s).length : inCat.length}</span></button>`).join('') : '';
+  const groups = cat ? subs.filter((s) => !sub || s === sub).map((s) => [s, inCat.filter((w) => w.sub === s)]) : cats.map((c) => [c.name, all.filter((w) => w.cat === c.id)]).filter((g) => g[1].length);
+  $('ix').innerHTML = groups.map(([n, ws]) => `<section class="group"><h3 class="gname">${esc(n)}<span>${ws.length} 件</span></h3><div class="ix">${ws.map(cell).join('')}</div></section>`).join('');
 };
 $('feat').innerHTML = all.filter((w) => w.feat != null).sort((a, b) => a.feat - b.feat).map((w) => `<article class="case"><img class="zoom" tabindex="0" role="button" src="${esc(src(w.pics[0]))}" alt="${esc(w.name)}"><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p><p>${w.gain ? `<b>${esc(w.gainT || '改善')}</b>${esc(w.gain)}` : ''}</p></article>`).join('');
 $('svc').innerHTML = SITE.services.map((s) => `<div class="srow"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><p class="price">${esc(s.price)}</p></div>`).join('');
@@ -79,6 +85,8 @@ const mark = () => {
 };
 addEventListener('scroll', mark, { passive: true });
 
+$('tabs').addEventListener('click', () => { if (sub) { sub = ''; draw(); } });
+$('subs').addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (!b) return; sub = b.dataset.sub; open = ''; draw(); $('subs').querySelector(`[data-sub="${CSS.escape(sub)}"]`)?.focus(); });
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) $('tabs').querySelector(`[data-cat="${CSS.escape(b.dataset.cat)}"]`)?.focus(); });
 
 /* 複製：舊瀏覽器用備用做法 */
