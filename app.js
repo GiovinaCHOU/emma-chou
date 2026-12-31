@@ -57,8 +57,8 @@ const draw = () => {
   $('ix').innerHTML = groups.map(([n, ws]) => `<section class="group"><h3 class="gname">${esc(n)}<span>${ws.length} 件</span></h3><div class="ix">${ws.map(cell).join('')}</div></section>`).join('');
 };
 $('feat').innerHTML = all.filter((w) => w.feat != null).sort((a, b) => a.feat - b.feat).map((w) => `<article class="case"><img class="zoom" tabindex="0" role="button" src="${esc(src(w.pics[0]))}" alt="${esc(w.name)}"><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p><p>${w.gain ? `<b>${esc(w.gainT || '改善')}</b>${esc(w.gain)}` : ''}</p></article>`).join('');
-$('svc').innerHTML = SITE.services.map((s) => `<div class="srow"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><p class="price">${s.price.split('，').map((x) => `<span>${esc(x)}</span>`).join('')}</p>${s.list ? `<details class="fee"><summary>看計費明細</summary><div><dl>${s.list.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${(s.notes || []).length ? `<ul>${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div></details>` : ''}</div>`).join('');
-$('terms').innerHTML = (SITE.terms || []).length ? `<h3>每個案子都一樣的規則</h3><dl>${SITE.terms.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : '';
+$('svc').innerHTML = SITE.services.map((s) => `<div class="srow"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><p class="price">${s.price.split('，').map((x) => `<span>${esc(x)}</span>`).join('')}</p>${s.list ? `<details class="fee"><summary>看計費明細</summary><div><div class="items">${s.list.map(([a, b, c]) => `<details class="it"><summary><span>${esc(a)}</span><b>${esc(b)}</b><i>詳細</i></summary><dl>${c.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>`).join('')}</div>${(s.notes || []).length ? `<ul>${s.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div></details>` : ''}</div>`).join('');
+$('terms').innerHTML = (SITE.terms || []).length ? `<h3>每個案子都一樣的規則</h3><dl>${SITE.terms.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${c.length ? `<details class="tm"><summary><span>${esc(b)}</span><i>詳細</i></summary><ul>${c.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : esc(b)}</dd></div>`).join('')}</dl>` : '';
 $('t').innerHTML = [...SITE.services.map((s) => s.name), '還不確定'].map((n) => `<option>${esc(n)}</option>`).join('');
 
 /* 訪客操作 */
@@ -191,7 +191,7 @@ draw(); drawBot(); mark();
 /* 中文只在詞和詞之間換行，不把「營運」「知道」拆成兩行；瀏覽器不支援時維持原本的換行 */
 if (window.Intl && Intl.Segmenter) {
   const seg = new Intl.Segmenter('zh-Hant', { granularity: 'word' }), HAN = /\p{Script=Han}/u;
-  const KEEP = ['單張', '主視覺', '也實際在顧電商', '原始檔', '報價時', '網頁版寄', '省掉哪一步', '一查就知道', '電商營運', '社群圖文', '社群貼文', '計費明細', '參考圖', '試算表', '上架', '對單', '回客人', '送印', '另外報價', '急件費', '看稿', '尾款', '毛片', '叫貨量', '品編', '賣點文案', '線上型錄', '剪輯', '寄出'];
+  const KEEP = ['1\u00a0次', '2\u00a0次', '單面', '雙面', '定稿', '主旨', '前台加後台', '單張', '主視覺', '也實際在顧電商', '原始檔', '報價時', '網頁版寄', '省掉哪一步', '一查就知道', '電商營運', '社群圖文', '社群貼文', '計費明細', '參考圖', '試算表', '上架', '對單', '回客人', '送印', '另外報價', '急件費', '看稿', '尾款', '毛片', '叫貨量', '品編', '賣點文案', '線上型錄', '剪輯', '寄出'];
   const cut = (t) => {
     const out = []; let i = 0;
     const words = [...seg.segment(t)];
@@ -209,7 +209,7 @@ if (window.Intl && Intl.Segmenter) {
     }
     return r;
   };
-  const SKIP = '#bar,.tabs,.tab,.chip,summary,script,style,textarea,select,input,noscript';
+  const SKIP = '#bar,.tabs,.tab,.chip,.fee>summary,.it i,.tm i,script,style,textarea,select,input,noscript';
   const wrap = (root) => {
     const tw = document.createTreeWalker(root, 4), L = [];
     if (root.nodeType === 3) L.push(root); else while (tw.nextNode()) L.push(tw.currentNode);
