@@ -99,8 +99,9 @@ const copy = async (text) => {
 const flash = async (b, text) => { const was = b.dataset.was || (b.dataset.was = b.textContent), ok = await copy(text); b.textContent = ok ? '已複製' : '沒有複製成功'; clearTimeout(b.tt); b.tt = setTimeout(() => { b.textContent = was; }, 2000); return ok; };
 
 /* 小助手：固定問答集，全部在訪客的瀏覽器裡比對 */
+/* 對話只留在這一頁，重新整理就清空 */
 let chat = [];
-try { chat = JSON.parse(sessionStorage.getItem('chat') || '[]').filter((m) => m && typeof m.text === 'string'); } catch { chat = []; }
+try { sessionStorage.removeItem('chat'); } catch { /* 無痕模式 */ }
 const fill = (t) => String(t).replaceAll('{價目}', SITE.services.map((s) => `${s.name}：${s.price}`).join('\n'));
 const MISS = '這題我沒有把握。請按下面的「寫信給 Emma」，她會親自回覆你。';
 /* 問答集比對：長的關鍵字先算（「短片封面」不會再算成別的），一次問好幾件事就分開回答，最多三題 */
@@ -134,7 +135,6 @@ const ask = (raw) => {
   const t = raw.trim().slice(0, 300); if (!t) return;
   const q = lookup(t), text = q.length ? q.map((r) => fill(r.a)).join('\n\n') : MISS;
   chat.push({ who: 'me', text: t, miss: !q.length || q.some((r) => r.ask) }, { who: 'bot', text }); chat = chat.slice(-60); bubble('me', t); bubble('bot', text);
-  try { sessionStorage.setItem('chat', JSON.stringify(chat)); } catch { /* 無痕模式 */ }
   drawBot();
 };
 /* 附給 Emma 的整理：小助手答不出來的問題排最前面 */
@@ -191,7 +191,7 @@ draw(); drawBot(); mark();
 /* 中文只在詞和詞之間換行，不把「營運」「知道」拆成兩行；瀏覽器不支援時維持原本的換行 */
 if (window.Intl && Intl.Segmenter) {
   const seg = new Intl.Segmenter('zh-Hant', { granularity: 'word' }), HAN = /\p{Script=Han}/u;
-  const KEEP = ['1\u00a0次', '2\u00a0次', '單面', '雙面', '定稿', '主旨', '前台加後台', '單張', '主視覺', '也實際在顧電商', '原始檔', '報價時', '網頁版寄', '省掉哪一步', '一查就知道', '電商營運', '社群圖文', '社群貼文', '計費明細', '參考圖', '試算表', '上架', '對單', '回客人', '送印', '另外報價', '急件費', '看稿', '尾款', '毛片', '叫貨量', '品編', '賣點文案', '線上型錄', '剪輯', '寄出'];
+  const KEEP = ['1\u00a0次', '2\u00a0次', '單面', '雙面', '定稿', '主旨', '前台加後台', '單張', '轉外框', 'AI 檔', '主視覺', '也實際在顧電商', '原始檔', '報價時', '網頁版寄', '省掉哪一步', '一查就知道', '電商營運', '社群圖文', '社群貼文', '計費明細', '參考圖', '試算表', '上架', '對單', '回客人', '送印', '另外報價', '急件費', '看稿', '尾款', '毛片', '叫貨量', '品編', '賣點文案', '線上型錄', '剪輯', '寄出'];
   const cut = (t) => {
     const out = []; let i = 0;
     const words = [...seg.segment(t)];
