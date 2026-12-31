@@ -92,22 +92,24 @@ const flash = async (b, text) => { const was = b.dataset.was || (b.dataset.was =
 /* 小助手：固定問答集，全部在訪客的瀏覽器裡比對 */
 let chat = [];
 try { chat = JSON.parse(sessionStorage.getItem('chat') || '[]').filter((m) => m && typeof m.text === 'string'); } catch { chat = []; }
-const list = () => SITE.faq;
 const fill = (t) => String(t).replaceAll('{價目}', SITE.services.map((s) => `${s.name}：${s.price}`).join('\n'));
 const MISS = '這題我沒有把握。請按下面的「寫信給 Emma」，她會親自回覆你。';
-/* 問答集比對 */
-const norm = (s) => String(s).toLowerCase().replace(/[\s？?。，,！!、]/g, '');
+/* 問答集比對：長的關鍵字先算（「短片封面」不會再算成別的），一次問好幾件事就分開回答，最多三題 */
+const norm = (s) => String(s).toLowerCase().replace(/[\s？?。，,！!、／/]/g, '');
+const WEAK = new Set(['社群', '圖文', 'ig', 'fb', '時間', '資料', '素材', '提供', '開始', '調整', '檔案', '格式', '網站', '表單', '件', 'line', '拍攝', '準備', '平面', '印刷', '上傳'].map(norm));
 const lookup = (t) => {
-  const x = norm(t); let best = null, top = 0;
-  for (const q of list('faq')) {
-    if (!q.a) continue;
-    if (norm(q.q) === x) return q;
-    const n = String(q.keys || '').split(/[\s、,，]+/).map(norm).filter((k) => k && x.includes(k)).reduce((a, k) => a + k.length, 0) * (q.a.includes('{價目}') ? 0.1 : 1);
-    if (n > top) { top = n; best = q; }
+  let x = norm(t); const same = SITE.faq.find((q) => norm(q.q) === x); if (same) return [same];
+  const rows = SITE.faq.map((q) => ({ q, n: 0, at: Infinity, base: q.a.includes('{價目}') })), at = new Map();
+  rows.forEach((r) => String(r.q.keys || '').split(/[\s、,，]+/).map(norm).filter(Boolean).forEach((k) => at.set(k, [...(at.get(k) || []), r])));
+  for (const k of [...at.keys()].sort((a, b) => b.length - a.length)) {
+    const i = x.indexOf(k); if (i < 0) continue;
+    x = x.replaceAll(k, '\u0000'.repeat(k.length));
+    at.get(k).forEach((r) => { r.n += k.length * (WEAK.has(k) ? 0.3 : 1); r.at = Math.min(r.at, i); });
   }
-  return best;
+  const hit = rows.filter((r) => r.n > 0 && !r.base).sort((a, b) => b.n - a.n), sure = hit.filter((r) => r.n >= 2);
+  const pick = sure.length ? sure.slice(0, 3).sort((a, b) => a.at - b.at) : hit.length ? hit.slice(0, 1) : rows.filter((r) => r.n > 0 && r.base);
+  return pick.map((r) => r.q);
 };
-
 const bubble = (who, text) => { const d = document.createElement('div'); d.className = 'bub ' + who; d.textContent = text; $('log').append(d); $('log').scrollTop = $('log').scrollHeight; };
 const drawBot = () => {
   $('quick').innerHTML = SITE.faq.filter((q) => q.quick && !chat.some((m) => m.text === q.q)).slice(0, 5).map((q) => `<button type="button" data-ask="${esc(q.q)}">${esc(q.q)}</button>`).join('');
@@ -121,8 +123,8 @@ const openBot = (on) => {
 };
 const ask = (raw) => {
   const t = raw.trim().slice(0, 300); if (!t) return;
-  const q = lookup(t), text = q ? fill(q.a) : MISS;
-  chat.push({ who: 'me', text: t, miss: !q }, { who: 'bot', text }); chat = chat.slice(-60); bubble('me', t); bubble('bot', text);
+  const q = lookup(t), text = q.length ? q.map((r) => fill(r.a)).join('\n\n') : MISS;
+  chat.push({ who: 'me', text: t, miss: !q.length || q.some((r) => r.ask) }, { who: 'bot', text }); chat = chat.slice(-60); bubble('me', t); bubble('bot', text);
   try { sessionStorage.setItem('chat', JSON.stringify(chat)); } catch { /* 無痕模式 */ }
   drawBot();
 };
@@ -154,15 +156,27 @@ const letter = (withChat) => {
 };
 /* 網址太長時信箱會打不開（Windows 的上限特別短）：先試著只複製對話，還是太長就整封複製 */
 const WIN = /Windows/.test(navigator.userAgent), link = (l) => `subject=${encodeURIComponent(l.subject)}&body=${encodeURIComponent(l.body.replace(/\n/g, '\r\n'))}`;
+/* 手機：Gmail 網頁版不收帶過去的內容，改開 Gmail App；同時先複製整封，信箱沒設定好也能貼上 */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), DROID = /Android/.test(navigator.userAgent), PHONE = IOS || DROID;
 const prepare = (max) => {
   const full = letter(true); if (!full) return null;
+  if (PHONE) {
+    copy(full.body).then((ok) => tell(ok ? `整封內容也幫你複製好了。信箱沒有打開或內容是空的，直接在信裡貼上，寄到 ${MAIL}。` : `信箱沒有打開的話，請按「複製內容」，貼到信裡寄到 ${MAIL}。`));
+    return link(full).length <= max ? full : { subject: full.subject, body: '（請在這裡貼上剛才複製的內容）\n' };
+  }
   if (link(full).length <= max) { tell('已打開你的信箱，記得按寄出。沒有反應的話，請按「複製內容」，貼到信裡寄給我。'); return full; }
   const brief = letter(false), short = link(brief).length <= max - 200;
   copy(short ? talk() : full.body).then((ok) => tell(ok ? `${short ? '對話' : '內容'}比較長，已經幫你複製好，請在信裡貼上再寄出。` : '內容比較長，請按「複製內容」，再貼到信裡寄出。'));
   return short ? { subject: brief.subject, body: brief.body + '\n（請在這裡貼上剛才複製的對話）\n' } : { subject: full.subject, body: '（請在這裡貼上剛才複製的內容）\n' };
 };
 $('form').addEventListener('submit', (e) => { e.preventDefault(); const l = prepare(WIN ? 1900 : 7000); if (l) location.href = `mailto:${MAIL}?${link(l)}`; });
-$('viaGmail').addEventListener('click', () => { const l = prepare(7000); if (l) window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(MAIL)}&su=${encodeURIComponent(l.subject)}&body=${encodeURIComponent(l.body)}`, '_blank', 'noopener,noreferrer'); });
+if (PHONE) $('viaGmail').textContent = '用 Gmail App 寄';
+$('viaGmail').addEventListener('click', () => {
+  const l = prepare(7000); if (!l) return;
+  if (IOS) { location.href = `googlegmail:///co?to=${encodeURIComponent(MAIL)}&${link(l)}`; return; }
+  if (DROID) { location.href = `intent:${MAIL}?${link(l)}#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.google.android.gm;end`; return; }
+  window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(MAIL)}&su=${encodeURIComponent(l.subject)}&body=${encodeURIComponent(l.body)}`, '_blank', 'noopener,noreferrer');
+});
 $('copyAll').addEventListener('click', async (e) => { const l = letter(true); if (l) { tell(''); await flash(e.currentTarget, `主旨：${l.subject}\n\n${l.body}`); } });
 draw(); drawBot(); mark();
 }
