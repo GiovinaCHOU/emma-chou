@@ -191,7 +191,7 @@ draw(); drawBot(); mark();
 /* 中文只在詞和詞之間換行，不把「營運」「知道」拆成兩行；瀏覽器不支援時維持原本的換行 */
 if (window.Intl && Intl.Segmenter) {
   const seg = new Intl.Segmenter('zh-Hant', { granularity: 'word' }), HAN = /\p{Script=Han}/u;
-  const KEEP = ['也實際在顧電商', '原始檔', '報價時', '網頁版寄', '省掉哪一步', '一查就知道', '電商營運', '社群圖文', '社群貼文', '計費明細', '參考圖', '試算表', '上架', '對單', '回客人', '送印', '另外報價', '急件費', '看稿', '尾款', '毛片', '叫貨量', '品編', '賣點文案', '線上型錄', '剪輯', '寄出'];
+  const KEEP = ['單張', '主視覺', '也實際在顧電商', '原始檔', '報價時', '網頁版寄', '省掉哪一步', '一查就知道', '電商營運', '社群圖文', '社群貼文', '計費明細', '參考圖', '試算表', '上架', '對單', '回客人', '送印', '另外報價', '急件費', '看稿', '尾款', '毛片', '叫貨量', '品編', '賣點文案', '線上型錄', '剪輯', '寄出'];
   const cut = (t) => {
     const out = []; let i = 0;
     const words = [...seg.segment(t)];
@@ -199,17 +199,22 @@ if (window.Intl && Intl.Segmenter) {
       const at = words[i].index, k = KEEP.find((w) => t.startsWith(w, at));
       if (k) { let j = i; while (j < words.length && words[j].index < at + k.length) j++; const end = j < words.length ? words[j].index : t.length; out.push(t.slice(at, end)); i = j; } else { out.push(words[i].segment); i++; }
     }
-    /* 標點跟著前一個詞，開頭括號跟著後一個詞，的／了／和之類的單字跟著前一個詞 */
-    const r = [];
-    for (const w of out) { const last = r[r.length - 1]; if (last !== undefined && (!/[\p{L}\p{N}「『（(]/u.test(w[0]) || /^[的了著過得地們嗎吧呢]$/.test(w) || /[「『（(\d$]$/.test(last) || !HAN.test(last + w))) r[r.length - 1] += w; else r.push(w); }
+    /* 標點跟著前一個詞，開頭括號跟著後一個詞；落單的字（圖、碼、短…）和旁邊的詞黏在一起，只有虛詞前後可以斷 */
+    const FN = '與和在也就都還後再把會為已可含多或用從到依先不是我你他要能看改並而但讓給被比更最', r = []; let open = false;
+    for (const w of out) {
+      const last = r[r.length - 1], one = w.length === 1 && HAN.test(w), body = last === undefined ? '' : last;
+      const glue = last !== undefined && (!/[\p{L}\p{N}「『（(]/u.test(w[0]) || /^[的了著過得地們嗎吧呢]$/.test(w) || /[「『（(\d$]$/.test(last) || !HAN.test(last + w)
+        || (open && /[\p{L}]$/u.test(body)) || (one && !FN.includes(w) && /\p{Script=Han}$/u.test(body) && !(FN.includes(body)) && body.length < 5));
+      if (glue) { r[r.length - 1] += w; open = false; } else { r.push(w); open = one && !FN.includes(w); }
+    }
     return r;
   };
-  const SKIP = 'script,style,textarea,select,input,noscript';
+  const SKIP = '#bar,.tabs,.tab,.chip,summary,script,style,textarea,select,input,noscript';
   const wrap = (root) => {
     const tw = document.createTreeWalker(root, 4), L = [];
     if (root.nodeType === 3) L.push(root); else while (tw.nextNode()) L.push(tw.currentNode);
     for (const n of L) {
-      if (!n.parentElement || n.parentElement.closest(SKIP) || !HAN.test(n.data)) continue;
+      if (!n.parentElement || n.data.trim().length < 7 || n.parentElement.closest(SKIP) || !HAN.test(n.data)) continue;
       const w = cut(n.data); if (w.length < 2) continue;
       const f = document.createDocumentFragment(); w.forEach((x, i) => { if (i) f.append(document.createElement('wbr')); f.append(x); }); n.replaceWith(f);
     }
