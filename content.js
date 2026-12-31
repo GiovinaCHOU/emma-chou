@@ -77,7 +77,7 @@ works: [
   {"id": "furniture", "cat": "系統", "sub": "線上型錄", "name": "家具型錄", "text": "七個分類，款數與預購天數直接列在商品下方。紙本版自動排好封面、內頁、規格表與側邊分類標。", "pics": ["fc", "fc_1", "fc_2", "fc_3", "fsofa", "fchair"], "fit": 2},
   {"id": "cafe", "cat": "短影音", "sub": "店家與空間", "name": "咖啡廳短影音", "text": "從杯底開場，分段快切到成品亮相。拍攝、腳本、剪輯、字幕一人完成。", "pics": ["cafe0", "cafe2", "cafe1"], "fit": 1, "link": "https://drive.google.com/file/d/18s3rfq6vyFrf2zyameW5lRhTtLUxcB3a/view", "linkT": "觀看全片"},
   {"id": "room", "cat": "短影音", "sub": "店家與空間", "name": "室內空間導覽", "text": "廣角繞拍，關鍵字跟著鏡頭跳出，走一圈就看完空間。", "pics": ["room0", "room1"], "fit": 0, "link": "https://drive.google.com/file/d/1YEl6P141ZbJYroCHL4nskz5pjkCbkyHX/view", "linkT": "觀看全片"},
-  {"id": "park", "cat": "短影音", "sub": "店家與空間", "name": "戶外園區導覽", "text": "環繞開場、多角度分割，一路帶到面海端。", "pics": ["park0", "park1"], "fit": 0},
+  {"id": "park", "cat": "短影音", "sub": "店家與空間", "name": "戶外園區導覽", "text": "環繞開場、多角度分割，一路帶到面海端。", "pics": ["park0", "park1"], "fit": 0, "link": "https://drive.google.com/file/d/1LWasfkz6BdEpv0B_4gAw84kzykgTLtr0/view", "linkT": "觀看全片"},
   {"id": "cat", "cat": "短影音", "sub": "個人創作", "name": "貓咪日常短片", "text": "2018 年個人創作。綜藝字幕加綠幕特效，幫貓咪配上內心戲。", "pics": ["cat0", "cat1"], "fit": 0, "link": "https://youtu.be/gXOb_YSvnbY", "linkT": "觀看全片"},
 ],
 
